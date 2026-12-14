@@ -19,12 +19,19 @@
     --danger: #a32d2d;
   }
   * { box-sizing: border-box; }
+  html {
+    background: #e9e9e4;
+  }
   body {
     margin: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
     background: #f5f5f3;
     color: #1a1a1a;
+    width: min(100%, 430px);
+    min-height: 100dvh;
+    margin-inline: auto;
     padding-bottom: env(safe-area-inset-bottom);
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.06), 0 18px 40px rgba(0,0,0,0.12);
   }
   header {
     background: #fff;
@@ -62,23 +69,131 @@
     padding: 10px 16px;
     background: #fff;
     border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
   }
   .search-bar input {
-    width: 100%;
+    flex: 1;
     padding: 10px 12px;
     border-radius: 8px;
     border: 1px solid var(--border);
     font-size: 15px;
+    min-width: 0;
+  }
+  .filter-toggle {
+    flex-shrink: 0;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fafafa;
+    font-size: 13px;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .filter-count {
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    min-width: 16px;
+    height: 16px;
+    line-height: 16px;
+    border-radius: 8px;
+    text-align: center;
+    padding: 0 4px;
+  }
+  .filter-count.hidden { display: none; }
+  .filter-panel {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px 14px;
+  }
+  .filter-panel.hidden { display: none; }
+  .filter-panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+  .filter-mode-switch {
+    display: flex;
+    gap: 6px;
+  }
+  .mode-btn {
+    font-size: 11.5px;
+    padding: 6px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: #fafafa;
+    color: var(--text-secondary);
+    white-space: nowrap;
+  }
+  .mode-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .filter-clear {
+    font-size: 12px;
+    color: var(--accent);
+    background: none;
+    border: none;
+    padding: 2px 6px;
+  }
+  .filter-group {
+    border-top: 1px solid var(--border);
+    padding-top: 6px;
+    margin-top: 6px;
+  }
+  .filter-group summary {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+  .filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+    padding: 6px 0 4px;
+  }
+  .filter-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: #fafafa;
+    color: #444;
+  }
+  .filter-chip input {
+    margin: 0;
+    accent-color: var(--accent);
+  }
+  .filter-chip.checked {
+    background: var(--accent-bg);
+    border-color: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 600;
   }
   .toolbar {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     padding: 10px 16px;
     background: #fff;
     border-bottom: 1px solid var(--border);
   }
   .toolbar button {
-    flex: 1;
+    flex: 1 1 calc(50% - 4px);
     padding: 9px 2px;
     border-radius: 8px;
     border: 1px solid var(--border);
@@ -98,34 +213,29 @@
     background: #fff;
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 12px 14px;
-    margin-bottom: 8px;
-    display: flex;
-    gap: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
   }
   .card-thumb {
-    width: 64px;
-    height: 64px;
-    border-radius: 8px;
+    width: 100%;
+    aspect-ratio: 4.5 / 1;
+    display: block;
     object-fit: cover;
-    flex-shrink: 0;
     background: #f0f0f0;
   }
   .card-thumb-placeholder {
-    width: 64px;
-    height: 64px;
-    border-radius: 8px;
-    flex-shrink: 0;
+    width: 100%;
+    aspect-ratio: 4.5 / 1;
     background: #f0f0f0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--text-muted);
-    text-align: center;
   }
   .card-body {
     flex: 1;
+    padding: 12px 14px;
     min-width: 0;
   }
   .card-title-row {
@@ -162,6 +272,12 @@
     color: var(--accent);
   }
   .tag.clickable { cursor: pointer; }
+  .tag.checked { background: var(--accent); color: #fff; font-weight: 600; }
+  .result-count {
+    padding: 8px 16px 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
   .tag-attr {
     font-size: 12px;
     padding: 3px 10px;
@@ -170,6 +286,7 @@
     color: #a35a1a;
   }
   .tag-attr.clickable { cursor: pointer; }
+  .tag-attr.checked { background: #a35a1a; color: #fff; font-weight: 600; }
   .meta {
     font-size: 12px;
     color: var(--text-muted);
@@ -202,7 +319,11 @@
   /* モーダル */
   .modal-overlay {
     position: fixed;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: min(100%, 430px);
+    transform: translateX(-50%);
     background: rgba(0,0,0,0.4);
     display: flex;
     align-items: flex-end;
@@ -241,6 +362,47 @@
     font-size: 12px;
     color: var(--text-muted);
     margin-top: 4px;
+  }
+  .picker-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 130px;
+    overflow-y: auto;
+    padding: 8px 0 4px;
+  }
+  .picker-options:empty::before {
+    content: "登録済みデータから候補が表示されます";
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .bulk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px 0 0;
+  }
+  .bulk-actions button {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fafafa;
+    color: #333;
+  }
+  .picker-chip {
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: #fafafa;
+    color: #444;
+  }
+  .picker-chip.checked {
+    background: var(--accent-bg);
+    border-color: var(--accent-bg);
+    color: var(--accent);
+    font-weight: 600;
   }
   .modal-buttons {
     display: flex;
@@ -288,25 +450,50 @@
 
 <header>
   <h1>特攻カテゴリ早見表</h1>
-  <div class="tabs">
-    <button class="tab-btn active" id="tab-boss">ボス</button>
-    <button class="tab-btn" id="tab-category">カテゴリ</button>
-    <button class="tab-btn" id="tab-attribute">属性</button>
-  </div>
 </header>
 
 <div class="search-bar">
-  <input type="text" id="search-input" placeholder="ボス名で検索(例:セル)">
+  <input type="text" id="search-input" placeholder="ボス名・カテゴリ・属性で検索(例:セル)">
+  <button id="btn-toggle-filter" class="filter-toggle">絞り込み <span id="filter-count-badge" class="filter-count hidden">0</span></button>
+</div>
+
+<div class="filter-panel hidden" id="filter-panel">
+  <div class="filter-panel-header">
+    <div class="filter-mode-switch">
+      <button class="mode-btn active" id="mode-or" data-mode="OR">いずれか一致(OR)</button>
+      <button class="mode-btn" id="mode-and" data-mode="AND">すべて一致(AND)</button>
+    </div>
+    <button id="btn-clear-filters" class="filter-clear">クリア</button>
+  </div>
+  <details class="filter-group" open>
+    <summary>レアリティ</summary>
+    <div class="filter-mode-switch" style="padding: 6px 0 4px;">
+      <button class="mode-btn active" id="rarity-all" data-rarity="all">すべて</button>
+      <button class="mode-btn" id="rarity-lr" data-rarity="LR">LRのみ</button>
+      <button class="mode-btn" id="rarity-notlr" data-rarity="notLR">LR以外</button>
+    </div>
+  </details>
+  <details class="filter-group" open>
+    <summary>カテゴリ</summary>
+    <div class="filter-options" id="category-filter-options"></div>
+  </details>
+  <details class="filter-group">
+    <summary>属性</summary>
+    <div class="filter-options" id="attribute-filter-options"></div>
+  </details>
 </div>
 
 <div class="toolbar">
+  <button id="btn-sort-direction">新しい順</button>
   <button id="btn-add">+ 手動で追加</button>
   <button id="btn-import">CSVをインポート</button>
   <button id="btn-export">CSVを書き出す</button>
   <button id="btn-clear-all">全データ削除</button>
+  <button id="btn-reset-initial">初期データに戻す</button>
 </div>
 <input type="file" id="csv-file-input" accept=".csv,text/csv">
 
+<div class="result-count" id="result-count"></div>
 <main id="list-container"></main>
 
 <div class="modal-overlay hidden" id="modal-overlay">
@@ -318,20 +505,33 @@
     </div>
     <div class="field">
       <label>特攻カテゴリ(複数は | で区切る)</label>
+      <div class="picker-options" id="modal-category-options"></div>
       <textarea id="input-categories" placeholder="例:人造人間・バイオマン|恐怖の化身"></textarea>
     </div>
     <div class="field">
       <label>特攻属性(複数は | で区切る)</label>
+      <div class="bulk-actions">
+        <button type="button" data-attribute-preset="all">全属性</button>
+        <button type="button" data-attribute-preset="super">超属性</button>
+        <button type="button" data-attribute-preset="extreme">極属性</button>
+        <button type="button" data-attribute-preset="clear">クリア</button>
+      </div>
+      <div class="picker-options" id="modal-attribute-options"></div>
       <textarea id="input-attributes" placeholder="例:超速|極技"></textarea>
     </div>
     <div class="field">
       <label>レアリティ(任意)</label>
-      <input type="text" id="input-rarity" placeholder="例:LR / UR">
+      <div class="filter-mode-switch" id="modal-rarity-options">
+        <button type="button" class="mode-btn" data-rarity-value="UR">UR</button>
+        <button type="button" class="mode-btn" data-rarity-value="LR">LR</button>
+        <button type="button" class="mode-btn" data-rarity-value="">なし</button>
+      </div>
+      <input type="hidden" id="input-rarity">
     </div>
     <div class="field">
       <label>画像ファイル名(任意)</label>
       <input type="text" id="input-image" placeholder="例:最強の奥義.png">
-      <p class="hint">images フォルダに置いたファイル名を入力してください</p>
+      <p class="hint">ボス名の先頭から最初のスペース前までを使って自動入力します</p>
     </div>
     <div class="field">
       <label>シリーズ名(任意)</label>
@@ -352,20 +552,64 @@
 
 <script>
 const STORAGE_KEY = 'dokkan_extreme_battles_v1';
+const SORT_DIRECTION_KEY = 'dokkan_extreme_sort_direction_v1';
+const SUPER_ATTRIBUTES = ['超速', '超技', '超知', '超力', '超体'];
+const EXTREME_ATTRIBUTES = ['極速', '極技', '極知', '極力', '極体'];
+const ALL_ATTRIBUTES = [...SUPER_ATTRIBUTES, ...EXTREME_ATTRIBUTES];
+const NORMAL_ORDER_BOSS_KEYWORDS = [
+  '帝王の新たな力 ゴールデンフリーザ',
+  '全てを賭けた極限バトル'
+];
+
+// 初期データ(2026-09-24バックアップ修正版・203件)
+// [boss_name, categories, series, notes, rarity, image, attributes]
+const INITIAL_DATA = [["最強の奥義 超サイヤ人3孫悟空","復活戦士","","","UR","最強の奥義.png","極技|極知"],["破壊と殺戮の超戦士 伝説の超サイヤ人ブロリー","混血サイヤ人","","","UR","破壊と殺戮の超戦士.png","超速|超力"],["ナメック星編","ナメック星編","","","UR","ナメック星編.png","超力|極力"],["帝王の執念 フリーザ(フルパワー)","ナメック星編","","","UR","帝王の執念.png","超力|超体|極力|極体"],["親子三大かめはめ波","劇場版BOSS","","","UR","親子三大かめはめ波.png","極速|極技"],["万物の凌駕 パーフェクトセル","未来編","","","UR","万物の凌駕.png","超知|超体"],["究極パワー放出 アルティメット孫悟飯","魔人ブウ編","","","UR","究極パワー放出.png","超体|極体"],["ナメック星人としての闘い ピッコロ","ナメック星人","","","UR","ナメック星人としての闘い.png","超速|超技|極速|極技"],["心なき破壊衝動 魔人ブウ(純粋)","純粋サイヤ人","","","UR","心なき破壊衝動.png","超速|超力"],["振り下ろされた罰 ビルス","神次元","","","UR","振り下ろされた罰.png","超知|超体|極知|極体"],["戦闘民族の真価 超サイヤ人3ベジータ","超サイヤ人3","","","UR","戦闘民族の真価.png","超速|超技|超知|超力|超体"],["地獄の羅刹鬼 スーパージャネンバ","フュージョン","","","UR","地獄の羅刹鬼.png","超力|超体"],["流刑のサイヤ人 ブロリー","劇場版HERO","","","UR","流刑のサイヤ人.png","超速|超技"],["絶対無敵の戦士 超ゴジータ","劇場版BOSS","","","UR","絶対無敵の戦士.png","極速|極知"],["勇気の覚醒 超サイヤ人孫悟空Jr.","ベジータの系譜","","","UR","勇気の覚醒.png","超速|超知|超体|極速|極知|極体"],["サイヤを継承する少年 超サイヤ人ベジータJr.","孫悟空の系譜","","","UR","サイヤを継承する少年.png","超技|超力|超体|極技|極力|極体"],["真の最強邪悪龍 超一星龍","","","","UR","真の最強邪悪龍.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["正義の死神大暴れ 超サイヤ人3ゴテンクス","少年・少女","","","UR","正義の死神大暴れ.png","超知|超体"],["親子ギャリック砲","神次元","","","UR","親子ギャリック砲.png","超知|超力|極速|極知|極力"],["復讐の焔 ゴールデンフリーザ","最凶の一族","","","UR","復讐の焔.png","極速|極技|極知|極力|極体"],["漆黒の脅威 ゴクウブラック","孫悟空の系譜","","","UR","漆黒の脅威.png","超力"],["恐怖の嵐 フリーザ(第二形態)","ナメック星人","","","UR","恐怖の嵐.png","超速|超技|超力|極速|極技|極力"],["絶望へのカウントダウン 魔人ブウ(アルティメット悟飯吸収","ポタラ","","","UR","絶望へのカウントダウン.png","超速|超知|超体"],["終わりなき恐怖 伝説の超サイヤ人ブロリー","混血サイヤ人","","","UR","終わりなき恐怖.png","超技|超力"],["激闘編","ギニュー特戦隊","","","UR","激闘編.png","極速|極技|極知|極力|極体"],["地獄へのいざない パーフェクトセル","未来編","","","UR","地獄へのいざない.png","超速|超技"],["恐怖の復活 パーフェクトセル","人造人間/セル編","","","UR","恐怖の復活.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["進化を遂げた一撃 超サイヤ人ゴッドSS孫悟空","第6宇宙","","","UR","進化を遂げた一撃.png","超技|超知|超力|超体|極技|極知|極力|極体"],["絶望のマイナスエネルギー 超一星龍","かめはめ波","","","UR","絶望のマイナスエネルギー.png","超速"],["比類なき黄金の気 超ベジット","変身強化","","","UR","比類なき黄金の気.png","超速|極技|極力|極体"],["絶対神の憤怒 合体ザマス","好敵手","","","UR","絶対神の憤怒.png","超知|超体"],["宿命のライバル編","超サイヤ人2","","","UR","宿命のライバル編.png","超速|超技|超知|超力|極速|極技|極知|極力"],["極まりしブルーの力 超サイヤ人ゴッドSSベジット","時空を超えし者","","","UR","極まりしブルーの力.png","極技|極知|極力"],["戦闘民族の熱き思い 超サイヤ人ゴッドSSベジータ","指定の絆","","","UR","戦闘民族の熱き思い.png","超体|極速|極体"],["希望と願いの剣 超サイヤ人トランクス(未来)","怒り爆発","","","UR","希望と願いの剣.png","超知|超体|極知|極体"],["薔薇色に染まる超サイヤ人 ゴクウブラック(超サイヤ人ロゼ)","ベジータの系譜","","","UR","薔薇色に染まる超サイヤ人.png","超技|超力|超体"],["第6宇宙の女戦士編","第7宇宙代表","","","UR","第6宇宙の女戦士編.png","超速|超技|超知|超力|超体"],["伝説を超えた進化形態 超サイヤ人3ブロリー","兄弟の絆","","","UR","伝説を超えた進化形態.png","超技|超知"],["プライド・トルーパーズ","宇宙サバイバル編","","","UR","プライド・トルーパーズ.png","超速|超技|超力|極速|極技|極力"],["究極の人造人間 超17号","ドラゴンボールを求めし者","","","UR","究極の人造人間.png","超速|超技|超知|超体"],["全てを超える魔人 魔人ブウ(純粋)","純粋サイヤ人","","","UR","全てを超える魔人.png","超知|超体"],["暗黒の仮面 仮面のサイヤ人","リベンジ","","","UR","暗黒の意思.png","超速|超技|超知"],["悪を砕く光 超ゴジータ","劇場版BOSS","","","UR","悪を砕く光.png","極知|極体"],["邪悪な侵犯 スーパージャネンバ","フュージョン","","","UR","邪悪な侵犯.png","超速|超知"],["宿命のライバル編2","フルパワー","","","UR","宿命のライバル編2.png","超技|超力|超体|極技|極力|極体"],["超次元の極意 孫悟空(身勝手の極意\"兆\")","急激な成長","","","UR","超次元の極意.png","超知|超力|超体|極知|極力|極体"],["LR 奇跡の決着 孫悟空&フリーザ(最終形態)(天使)","宇宙サバイバル編","","","LR","奇跡の決着.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["打倒超戦士編","人工生命体","","","UR","打倒超戦士編.png","極速|極技|極力"],["宇宙一の大暴走 超サイヤ人3ゴテンクス","少年・少女","","","UR","宇宙一の大暴走.png","超技|超力"],["LR 不滅の最凶戦士 伝説の超サイヤ人ブロリー","混血サイヤ人","","","LR","不滅の最凶戦士.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["幻魔人が眠る身体 タピオン(ヒルデガーン)","つながる希望","","","UR","幻魔人が眠る身体.png","超速|超技|超知|極速|極技|極知"],["宿命のライバル編3","人工生命体","","","UR","宿命のライバル編3.png","超速|超技|超知|極速|極技|極知"],["地獄の幕開け クウラ(最終形態)","超サイヤ人","","","UR","地獄の幕開け.png","超速|超力"],["LR 全身全霊のかめはめ波 超サイヤ人2孫悟飯(少年期)","人造人間/セル編","","","LR","全身全霊のかめはめ波.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["驚異の超変身 超サイヤ人3孫悟空(天使)","魔人の力","","","UR","驚愕の超変身.png","極技|極知|極力|極体"],["凍てつく威光 フリーザ（第一形態)","伝説の存在","","","UR","凍てつく威光.png","超技|超知|超力|超体"],["ヒロインコレクション編","ピチピチギャル","","","UR","ヒロインコレクション.png","超技|超知|超力|超体|極技|極知|極力"],["LR 凄絶な光の彼方に 魔人ベジータ","超サイヤ人2","","","LR","凄絶な光の彼方に.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["熱く震える力 超サイヤ人孫悟空","永遠の宿敵","","","UR","熱く震える力.png","極速|極技|極知"],["LR 宇宙に輝く命 バーダック","恐怖の征服","","","LR","宇宙に輝く命.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["大猿編","大猿パワー","","","UR","大猿編.png","超速|超技|超知|超力|極速|極技|極知|極力"],["殺し屋の極意 ヒット","力戦奮闘","","","UR","殺し屋の極意.png","超知|超力|超体"],["ドラゴンボールファイターズ編","クロスオーバー","","","UR","ドラゴンボールファイターズ編.png","超速|超技|超知|超体|極速|極技|極知|極体"],["LR ふたりめの超サイヤ人 超サイヤ人トランクス(青年期)","宇宙をわたる戦士","","","LR","ふたりめの超サイヤ人.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["絶望に立ち向かう力 超サイヤ人孫悟飯(未来)","人造人間","","","UR","絶望に立ち向かう力.png","極速|極技|極力"],["DBフュージョンズ編","クロスオーバー","","","UR","DBフュージョンズ編.png","超速|超技|超知|超体|極速|極技|極知|極体"],["DBフュージョンズ編2","フュージョン","","","UR","DBフュージョンズ編2.png","超速|超知|超力|超体|極速|極知|極力|極体"],["LR 希望の星 トランクス(幼年期)&孫悟天(幼年期)","天才戦士","","","LR","超サイヤ人4ゴジータVS超一星龍.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["宿命のライバル編4","純粋サイヤ人","","","UR","宿命のライバル編4.png","超速|超知|超力|超体|極速|極知|極力|極体"],["超サイヤ人4ゴジータVS超一星龍","邪悪龍編","","","UR","超サイヤ人4ゴジータVS超一星龍.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR ふたつの力の融合 超サイヤ人孫悟空(天使)&超サイヤ人ベジータ(天使)","融合/合体戦士","","","LR","ふたつの力の融合.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 合体する超パワー 超サイヤ人孫悟空&超サイヤ人ベジータ","最後の切り札","","","LR","合体する超パワー.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 宿命のライバル編5","超サイヤ人を超えた力","","","LR","宿命のライバル編5.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["誇りの遵守 超サイヤ人ゴッドSSベジータ","体得した進化","","","UR","誇りの遵守.png","超技|超力|超体|極技|極力|極体"],["LR ドッカンオールスター","","","","LR","ドッカンオールスター.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["爆発的な進化 ターレス","下級戦士","","","UR","爆発的な進化.png","超速|超技|超知|超体"],["潜在パワーのすべて アルティメット孫悟飯","魔人ブウ編","","","UR","潜在パワーのすべて.png","極速|極技|極知|極力|極体"],["LR 死を呼ぶセルゲーム セル(完全体)&セルジュニア","託された意志","","","LR","死を呼ぶセルゲーム.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["帝王の真の輝き ゴールデンフリーザ(天使)","正義の味方","","","UR","帝王の真の輝き.png","超速|超知|超力|超体"],["青き合体と薔薇色の超サイヤ人","未来編","","","UR","青き合体と薔薇色の超サイヤ人.png","超技|超知|超力|超体|極技|極知|極体"],["LR 未来への希望と約束 トランクス(青年期)(未来)&マイ(未来)","世界の混乱","","","LR","未来への希望と約束.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 容赦なき断罪 ゴクウブラック(超サイヤ人ロゼ)&ザマス","命運をかけた闘い","","","LR","容赦なき断罪.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["希望を背負った一撃 超フルパワーサイヤ人4孫悟空","GT BOSS","","","UR","希望を背負った一撃.png","極速|極技|極知|極力|極体"],["LR まだまだ続くアドベンチャー 孫悟空(GT)&パン(GT)&トランクス(GT)","親友の絆","","","LR","まだまだ続くアドベンチャー.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["ヒロインコレクション編2","ピチピチギャル","","","UR","ヒロインコレクション編2.png","超速|超知|超力|超体|極速|極知|極力|極体"],["極限の怒り 孫悟空","フルパワー","","","UR","極限の怒り.png","極速|極技|極知|極力|極体"],["LR 生き残りをかけた最終攻撃 フリーザ(フルパワー)","ナメック星編","","","LR","生き残りをかけた最終攻撃.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["ビッグゲテスターとの融合 メタルクウラ","再起する力","","","UR","ビッグゲテスターとの融合.png","超技|超知|超体|極技|極知|極体"],["とびっきりの究極パワー クウラ","怒り爆発","","","UR","とびっきりの究極パワー.png","超速|超技|超力|超体"],["すべてをかけた拳 孫悟空(少年期)","リベンジ","","","UR","すべてをかけた拳.png","超速|超知|超力|超体|極速|極知|極力|極体"],["サイヤ人の力の証明 超サイヤ人3バーダック","語り継がれし者","","","UR","サイヤ人の力の証明.png","超技|超知|超力|超体|極知|極力|極体"],["LR 銀河ギリギリの侵略 フルパワーボージャック(銀河戦士)","託された意志","","","LR","銀河ギリギリの侵略.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["全てを超えた最強の融合 超サイヤ人ゴジータ","劇場版BOSS","","","UR","全てを超えた最強の融合.png","極速|極技|極知|極体"],["戦闘民族の終わりなき進化 超サイヤ人ブロリー","劇場版HERO","","","UR","戦闘民族の終わりなき進化.png","超速|超技|超力|超体"],["神次元の闘い編","神次元","","","UR","神次元の戦い編.png","超速|超知|超力|超体|極速|極知|極力|極体"],["LR 目覚める真の力 超サイヤ人孫悟飯(少年期)","人造人間/セル編","","","LR","目覚める真の力.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 完全体の真価 セル(完全体)","かめはめ波","","","LR","完全体の真価.png","超速|超知|超力|超体|極速|極知|極力|極体"],["LR よみがえる伝説 超サイヤ人ゴッド孫悟空","怒り爆発","","","LR","よみがえる伝説.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["無限の輝き 超ベジット","変身強化","","","UR","無限の輝き.png","極速|極力|極体"],["驚異の吸収能力 魔人ブウ(悪)","ポタラ","","","UR","驚異の吸収能力.png","超速|超技|超知|超力"],["LR 奇跡を起こす超サイヤ人 超サイヤ人孫悟空","ターゲット孫悟空","","","LR","奇跡を起こす超サイヤ人.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["とっておきの超パワー 超サイヤ人ゴッドSS孫悟空(界王拳)","高速戦闘","","","UR","とっておきの超パワー.png","極速|極技|極力"],["LR 究極最強の融合 ゴジータ","純粋サイヤ人","","","LR","究極最強の融合.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 究極無敵の合体 ベジット","神次元","","","LR","究極無敵の合体.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 破壊による世界調和 ビルス&ウイス","伝説の存在","","","LR","破壊による世界調和.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["死力を尽くしたサバイバル 人造人間17号","宇宙サバイバル編","","","UR","死力を尽くしたサバイバル.png","超技|超力|超体|極技|極力|極体"],["LR ふたりは全宇宙最強 超サイヤ人2カリフラ&超サイヤ人2ケール","第7宇宙代表","","","LR","ふたりは全宇宙最強.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["神と大魔王の融合 ピッコロ","力の吸収","","","UR","神と大魔王の融合.png","極速|極技|極力|極体"],["LR 奇跡を呼ぶ大激闘 超サイヤ人孫悟飯(青年期)&超サイヤ人孫悟天(幼年期)","惑星破壊","","","LR","奇跡を呼ぶ大激闘.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["激情の破壊神 ビルス","願いの力","","","UR","激情の破壊神.png","超技|超力|超体|極技|極力|極体"],["GT編","GT HERO","","","UR","GT編.png","超速|超知|超力|超体|極速|極力|極体"],["限りない戦闘力 超サイヤ人ベジータ","永遠の宿敵","","","UR","限りない戦闘力.png","極速|極知|極力|極体"],["ヒロインコレクション編3","ピチピチギャル","","","UR","ヒロインコレクション編3.png","超速|超技|超力|超体|極速|極技|極力|極体"],["LR 究極の邪悪生命体 スーパーベビー2（大猿ベビー)","フルパワー","","","LR","究極の邪悪生命体.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["未来を守る強靭な意思 トランクス(青年期)(未来)","時空を超えし者","","","UR","未来を守る強靭な意思.png","極速|極技|極知|極力|極体"],["神の真の力 ザマス","命運をかけた闘い","","","UR","神の真の力.png","超速|超技|超知|超力|超体"],["義勇の戦士 孫悟飯(未来)","人造人間","","","UR","義勇の戦士.png","極速|極知|極力|極体"],["未来編","未来編","","","UR","未来編.png","超技|超知|超体|極速|極技|極知|極体"],["気高き美しさの頂点 ゴクウブラック","孫悟空の系譜","","","UR","気高き美しさの頂点.png","超速|超知|超力|超体"],["LR 万物を裁く力の証明","ベジータの系譜","","","LR","万物を裁く力の証明.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["絶対的な強さ ジレン","奇跡の覚醒","","","UR","絶対的な強さ.png","超速|極速"],["LR 猛威を振るう凶悪サイヤ人 ナッパ/ベジータ","地球育ちの戦士","","","LR","猛威を振るう凶悪サイヤ人.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 人造人間たちの旅 人造人間17号&18号/人造人間16号","人造人間","","","LR","人造人間たちの旅.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["標的抹殺の回路 人造人間13号","超サイヤ人","","","UR","標的抹殺の回路.png","超速|超技|超知|超力"],["LR 黄金色の拳 超サイヤ人3孫悟空","復活戦士","","","LR","黄金色の拳.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 逆転の兆し 孫悟空(身勝手の極意\"兆\")","宇宙サバイバル編","","","LR","逆転の兆し.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["限界を突破した高み ケフラ","大会出場者","","","UR","限界を突破した高み.png","超速|超技|超知|超力|極速|極技"],["LR バンパでの新たな生活 ブロリー&チライ&レモ","劇場版HERO","","","LR","バンパでの新たな生活.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 真の極意 孫悟空(身勝手の極意)","宇宙をわたる戦士","","","LR","真の極意.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 真の戦闘民族 超サイヤ人ゴッドSSベジータ(進化)","最後の切り札","","","LR","真の戦闘民族.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["執念の秘策 超ベジータ","人造人間/セル編","","","UR","執念の秘策.png","超速|極速|極技|極知"],["LR 果てしない力の凌駕 超サイヤ人ゴッドSS孫悟空(界王拳)&超サイヤ人ゴッドSSベジータ(進化)","神次元","","","LR","果てしない力の凌駕.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["怒涛の反撃 バーダック","恐怖の征服","","","UR","怒涛の反撃.png","極速|極技|極知|極力|極体"],["メチャすごい合体パワー ゴテンクス","天界の出来事","","","UR","メチャすごい合体パワー.png","超速|超力|超体|極速|極技|極知|極力|極体"],["LR ひとつに重なった希望 孫悟空&ベジータ(天使)","人工生命体","","","LR","ひとつに重なった希望.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 無敵の吸収形態 魔人ブウ(ゴテンクス吸収形態)","頭脳戦","","","LR","無敵の吸収形態.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["善と悪の分裂 魔人ブウ(善)/魔人ブウ(純粋悪)","時間制限","","","UR","善と悪の分裂.png","超速|超技|超知|超体|極知"],["限界以上に極められた力 孫悟飯(青年期)","世界の混乱","","","UR","限界以上に極められた力.png","極速|極技|極知|極力|極体"],["LR 第7宇宙の総力戦 人造人間17号(第7宇宙チーム)","コンビネーション","","","LR","第7宇宙の総力戦.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 残された最後の可能性 ゴールデンフリーザ(天使)&人造人間17号","変身強化","","","LR","残された最後の可能性.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["第7宇宙代表","第7宇宙代表","","","UR","第7宇宙代表.png","超速|超技|超知|超体|極速|極技|極知|極体"],["LR 強者の威光 ジレン(フルパワー)","奇跡の覚醒","","","LR","強者の威光.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["愛と友情の仲間 ビーデル","地球人","","","UR","愛と友情の仲間.png","超速|超技|超知|超力|超体|極速"],["ヒロインコレクション編4","ピチピチギャル","","","UR","ヒロインコレクション編4.png","超速|超技|超知|超力|極速|極技|極知|極力"],["LR 宇宙一の壊し屋 ターレス軍団","孫悟空の系譜","","","LR","宇宙一の壊し屋.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["本能のままの破壊 伝説の超サイヤ人ブロリー","地球育ちの戦士","","","UR","本能のままの破壊.png","超速|超技|超体|極速|極技|極体"],["LR 悪夢の震撼 超サイヤ人ブロリー","親子の絆","","","LR","悪夢の震撼.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["小さな超戦士たち 超サイヤ人トランクス(幼年期)&超サイヤ人孫悟天(幼年期)","人工生命体","","","UR","小さな超戦士たち.png","超力|極速|極技|極知|極力|極体"],["LR 火を噴く邪心 スーパージャネンバ","つながる希望","","","LR","火を噴く邪心.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 進退窮まる闘い クリリン&孫悟飯(幼年期)","ドラゴンボールを求めし者","","","LR","進退窮まる闘い.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 復活のフュージョン 孫悟空(天使)&ベジータ(天使)","劇場版BOSS","","","LR","復活のフュージョン.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR サイヤ人の誇り ベジータ/孫悟空","最凶の一族","","","LR","サイヤ人の誇り.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["殺戮の覇王 ボージャック","託された意志","","","UR","殺戮の覇王.png","超速|超技|超知|超力|超体"],["LR カカロットとの約束 超サイヤ人2ベジータ(天使)","高速戦闘","","","LR","カカロットとの約束.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["宿命のライバル編6","魔人ブウ編","","","UR","宿命のライバル編6.png","超速|超知|超力|超体|極知|極体"],["破滅を導く魔人 魔人ブウ(純粋)","純粋サイヤ人","","","UR","破滅を導く魔人.png","超速|超知|超力|超体"],["宇宙の明日を守る闘い 超サイヤ人2孫悟空","魔人の力","","","UR","宇宙の明日を守る闘い.png","極速|極技|極知|極力|極体"],["LR 怨恨の咆哮 フリーザ(フルパワー)","ナメック星編","","","LR","怨恨の咆哮.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 無限パワーの神戦士 超サイヤ人ゴッド孫悟空&超サイヤ人ゴッドベジータ","超BOSS","","","LR","無限パワーの神戦士.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 究極パワーのサイヤ人戦士 超サイヤ人4孫悟空&超サイヤ人4ベジータ","悪逆非道","","","LR","究極パワーのサイヤ人戦士.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 宿命のライバル編7","命運をかけた闘い","","","LR","宿命のライバル編7.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 全ての怒りを込めた一撃 超サイヤ人孫悟空","最凶の一族","","","LR","全ての怒りを込めた一撃.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["宿命のライバル編8","力の吸収","","","UR","宿命のライバル編8.png","極速|極技|極知|極力|極体"],["ドラゴンボールをめぐる冒険 孫悟空(少年期)","恐怖の征服","","","UR","ドラゴンボールをめぐる冒険.png","極速|極技|極知|極力|極体"],["人造人間/セル編","人造人間/セル編","","","UR","人造人間セル編.png","超速|超技|極速|極技|極知"],["あの世編","あの世の戦士","","","UR","あの世編.png","超速|超技|超知|超体|極技|極知|極体"],["友情の奇跡 カリフラ&ケール","第7宇宙代表","","","UR","友情の奇跡.png","超技|超知|超力|超体|極技"],["LR 超絶光速バトル勃発 ヒット&超サイヤ人ゴッド孫悟空","高速戦闘","","","LR","超絶光速バトル勃発.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["隊長のとっておき ギニュー","ナメック星編","","","UR","隊長のとっておき.png","超速|超技|超知|超力|超体|極速"],["地球屈指の精鋭 ヤムチャ","サイヤ人編","","","UR","地球屈指の精鋭.png","超体|極速|極技|極知|極力|極体"],["LR 理想の世界の始まり 合体ザマス","未来編","","","LR","理想の世界の始まり.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["LR 誇りと希望の力 超サイヤ人ゴッドSSベジータ＆超サイヤ人トランクス(未来)","時空を超えし者","","","LR","誇りと希望の力.png","超速|超技|超体|超力|超知|極速|極技|極体|極力|極知"],["強大無比の超パワー 超サイヤ人4ゴジータ","邪悪龍編","","","UR","強大無比の超パワー.png","極技|極速|極体|極知|極力|超力|超知|超体"],["LR 地球を守る閃光 超サイヤ人2孫悟飯(少年期)","宇宙をわたる戦士","","","LR","地球を守る閃光.png","極技|極速|極体|極力|超技|超速|極知|超知|超体|超力"],["ヒロインコレクション編5","ピチピチギャル","","","UR","","極体|極速|極力|超技|超速|超力|超体|超知"],["LR 帝王の新たな力 ゴールデンフリーザ","","","","LR","",""],["復讐のセレモニー","","","","","",""],["仲間を守る力 孫悟飯(幼年期)","","","","","",""],["命を奪うゲーム 人造人間17号(未来)＆18号(未来)","","","","","",""],["運命を変える使者 トランクス(青年期)","","","","","",""],["残された希望 超サイヤ人孫悟飯(未来)＆トランクス(少年期)/超サイヤ人孫悟飯(未来)","","","","","",""],["天地を揺るがす超絶パワー 超サイヤ人孫悟空","","","","","",""],["スーパーヒーロー編","","","","","",""],["スーパーヒーロー編2","","","","","",""],["孫悟空の系譜編","","","","","",""],["悪に攻め込む行動力 パン(GT)","","","","","",""],["超神激戦の開幕 超サイヤ人ゴッドSS孫悟空/超サイヤ人ゴッドSSベジータ","","","","","",""],["奇跡を起こす最終決戦 孫悟空(GT)＆超サイヤ人4ベジータ","","","","","",""],["全宇宙最後の希望 超サイヤ人3孫悟空＆超サイヤ人2ベジータ","","","","","",""],["父としての僅かな時間 魔人ベジータ","","","","","",""],["実力の披露 ラディッツ","","","","","",""],["DBゼノバース編","","","","","",""],["捨て身の猛攻 孫悟空＆ピッコロ/ピッコロ","","","","","",""],["仲間の思いを背負った戦士 超サイヤ人ゴッド孫悟空","","","","","",""],["とびっきりの最強対最強","","","","","",""],["禁断の力を得た凶戦士 ターレス","","","","","",""],["激突!! 100億パワーの戦士たち","","","","","",""],["龍見爆発!! 悟空がやらねば誰がやる","","","","","",""],["ヒロインコレクション編6","","","","","ヒロインコレクション編6.png",""],["LR 全てを賭けた極限バトル 超サイヤ人孫悟空＆超サイヤ人ベジータ＆超サイヤ人トランクス(青年期)","","","","LR","全てを賭けた極限バトル.png","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"],["ナメック星編2","","","","","",""],["超パワーの反撃 超サイヤ人トランクス(青年期)","","","","","",""],["LR 宇宙を揺るがす一撃 超サイヤ人孫悟空＆超サイヤ人孫悟飯(少年期)","人造人間/セル編","","","LR","","超速|超技|超知|超力|超体|極速|極技|極知|極力|極体"]];
+
+function initialBattles() {
+  return INITIAL_DATA.map((row, index) => ({
+    id: 'init_' + index,
+    bossName: row[0],
+    categories: row[1] ? row[1].split('|') : [],
+    series: row[2],
+    notes: row[3],
+    rarity: row[4],
+    image: row[5],
+    attributes: row[6] ? row[6].split('|') : [],
+    sortOrder: index,
+    updatedAt: 0
+  }));
+}
 
 let battles = loadBattles();
-let currentTab = 'boss';
 let searchText = '';
 let editingId = null;
+let selectedCategories = new Set();
+let selectedAttributes = new Set();
+let filterMode = 'OR'; // 'OR' または 'AND'
+let rarityFilter = 'all'; // 'all' | 'LR' | 'notLR'
+let sortDirection = localStorage.getItem(SORT_DIRECTION_KEY) === 'asc' ? 'asc' : 'desc';
+let imageAutoFill = true;
 
 function loadBattles() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? JSON.parse(raw) : [];
+    if (raw === null) return initialBattles();
+    const loaded = JSON.parse(raw);
+    return loaded.map((battle, index) => ({
+      ...battle,
+      sortOrder: Number.isFinite(battle.sortOrder) ? battle.sortOrder : index,
+      updatedAt: shouldKeepNormalOrder(battle.bossName)
+        ? 0
+        : (Number.isFinite(battle.updatedAt) ? battle.updatedAt : 0)
+    }));
   } catch (e) {
     console.error('読み込みエラー', e);
     return [];
   }
+}
+
+function shouldKeepNormalOrder(bossName) {
+  return NORMAL_ORDER_BOSS_KEYWORDS.some(keyword => String(bossName || '').includes(keyword));
 }
 
 function saveBattles() {
@@ -390,11 +634,19 @@ function groupBattlesByField(fieldName) {
   return map;
 }
 
+function getFieldNames(fieldName) {
+  return Array.from(groupBattlesByField(fieldName).keys()).sort((a, b) => a.localeCompare(b, 'ja'));
+}
+
 function render() {
   const container = document.getElementById('list-container');
   container.innerHTML = '';
 
+  updateSortDirectionButton();
+  renderFilterOptions();
+
   if (battles.length === 0) {
+    document.getElementById('result-count').textContent = '';
     container.innerHTML = `<div class="empty-state">
       <p>まだデータがありません。</p>
       <p>「手動で追加」または「CSVをインポート」から登録してください。</p>
@@ -402,46 +654,118 @@ function render() {
     return;
   }
 
-  if (currentTab === 'boss') {
-    renderBossList(container);
-  } else if (currentTab === 'category') {
-    renderGroupList(container, 'categories', '該当するカテゴリが見つかりません。');
-  } else {
-    renderGroupList(container, 'attributes', '該当する属性が見つかりません。');
+  renderBossList(container);
+}
+
+function renderFilterOptions() {
+  const categoryNames = getFieldNames('categories');
+  const attributeNames = getFieldNames('attributes');
+
+  renderChipGroup('category-filter-options', categoryNames, selectedCategories, 'category');
+  renderChipGroup('attribute-filter-options', attributeNames, selectedAttributes, 'attribute');
+  updateFilterCountBadge();
+}
+
+function renderChipGroup(containerId, names, selectedSet, kind) {
+  const container = document.getElementById(containerId);
+  if (names.length === 0) {
+    container.innerHTML = `<p class="meta">まだデータがありません</p>`;
+    return;
   }
+  const inputType = 'checkbox';
+  container.innerHTML = names.map(name => {
+    const checked = selectedSet.has(name);
+    return `<label class="filter-chip${checked ? ' checked' : ''}">
+      <input type="${inputType}" name="${kind}-filter" data-kind="${kind}" value="${escapeAttr(name)}" ${checked ? 'checked' : ''}>
+      ${escapeHtml(name)}
+    </label>`;
+  }).join('');
+
+  container.querySelectorAll('input').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const set = kind === 'category' ? selectedCategories : selectedAttributes;
+      if (cb.checked) {
+        set.add(cb.value);
+      } else {
+        set.delete(cb.value);
+      }
+      cb.closest('.filter-chip').classList.toggle('checked', cb.checked);
+      updateFilterCountBadge();
+      render();
+    });
+  });
+}
+
+function updateFilterCountBadge() {
+  const count = selectedCategories.size + selectedAttributes.size + (rarityFilter !== 'all' ? 1 : 0);
+  const badge = document.getElementById('filter-count-badge');
+  badge.textContent = String(count);
+  badge.classList.toggle('hidden', count === 0);
+}
+
+function updateSortDirectionButton() {
+  const btn = document.getElementById('btn-sort-direction');
+  btn.textContent = sortDirection === 'desc' ? '新しい順' : '古い順';
+}
+
+function compareBattles(a, b) {
+  const direction = sortDirection === 'desc' ? -1 : 1;
+  const updatedDiff = (a.updatedAt || 0) - (b.updatedAt || 0);
+  if (updatedDiff !== 0) return updatedDiff * direction;
+  const orderDiff = (a.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.sortOrder ?? Number.MAX_SAFE_INTEGER);
+  if (orderDiff !== 0) return orderDiff * direction;
+  return a.bossName.localeCompare(b.bossName, 'ja') * direction;
 }
 
 function renderBossList(container) {
-  const filtered = battles.filter(b =>
-    !searchText || b.bossName.toLowerCase().includes(searchText.toLowerCase())
-  );
+  const hasFilter = selectedCategories.size > 0 || selectedAttributes.size > 0;
+  const selectedAll = [...selectedCategories, ...selectedAttributes];
+  const filtered = battles.filter(b => {
+    const haystack = [b.bossName, b.series, b.notes, b.rarity,
+      ...(b.categories || []), ...(b.attributes || [])].join(' ').toLowerCase();
+    const matchesName = !searchText || haystack.includes(searchText.toLowerCase());
+    if (!matchesName) return false;
+
+    const rarity = (b.rarity || '').trim().toUpperCase();
+    if (rarityFilter === 'LR' && rarity !== 'LR') return false;
+    if (rarityFilter === 'notLR' && rarity === 'LR') return false;
+
+    if (!hasFilter) return true;
+    const bossTags = [...(b.categories || []), ...(b.attributes || [])];
+    if (filterMode === 'AND') {
+      return selectedAll.every(tag => bossTags.includes(tag));
+    }
+    return selectedAll.some(tag => bossTags.includes(tag));
+  });
+  document.getElementById('result-count').textContent =
+    `${filtered.length}件 / 全${battles.length}件`;
   if (filtered.length === 0) {
     container.innerHTML = `<div class="empty-state"><p>該当するボスが見つかりません。</p></div>`;
     return;
   }
-  filtered.sort((a, b) => a.bossName.localeCompare(b.bossName, 'ja'));
+  filtered.sort(compareBattles);
   filtered.forEach(b => {
     const card = document.createElement('div');
     card.className = 'card';
     const thumbHtml = b.image
-      ? `<img class="card-thumb" src="images/${encodeURIComponent(b.image)}" alt="${escapeHtml(b.bossName)}" loading="lazy" onerror="this.outerHTML='<div class=\\'card-thumb-placeholder\\'>画像なし</div>'">`
+      ? `<img class="card-thumb" src="images/${encodeURIComponent(b.image)}" alt="${escapeAttr(b.bossName)}" loading="lazy" onerror="this.outerHTML='<div class=\\'card-thumb-placeholder\\'>画像なし</div>'">`
       : `<div class="card-thumb-placeholder">画像なし</div>`;
     card.innerHTML = `
       ${thumbHtml}
       <div class="card-body">
         <div class="card-title-row">
           <p class="card-title">${escapeHtml(b.bossName)}</p>
-          ${b.rarity ? `<span class="rarity-badge ${escapeHtml(b.rarity)}">${escapeHtml(b.rarity)}</span>` : ''}
+          ${b.rarity ? `<span class="rarity-badge ${escapeAttr(b.rarity)}">${escapeHtml(b.rarity)}</span>` : ''}
         </div>
         <div class="tag-list">
-          ${(b.categories || []).map(c => `<span class="tag">${escapeHtml(c)}</span>`).join('')}
-          ${(b.attributes || []).map(a => `<span class="tag-attr">${escapeHtml(a)}</span>`).join('')}
+          ${(b.categories || []).map(c => `<span class="tag clickable${selectedCategories.has(c) ? ' checked' : ''}" data-filter-kind="category" data-filter-value="${escapeAttr(c)}">${escapeHtml(c)}</span>`).join('')}
+          ${(b.attributes || []).map(a => `<span class="tag-attr clickable${selectedAttributes.has(a) ? ' checked' : ''}" data-filter-kind="attribute" data-filter-value="${escapeAttr(a)}">${escapeHtml(a)}</span>`).join('')}
         </div>
         ${b.series ? `<p class="meta">${escapeHtml(b.series)}</p>` : ''}
         ${b.notes ? `<p class="meta">${escapeHtml(b.notes)}</p>` : ''}
         <div class="card-actions">
-          <button class="edit" data-id="${b.id}">編集</button>
-          <button class="delete" data-id="${b.id}">削除</button>
+          <button class="edit" data-id="${escapeAttr(b.id)}">編集</button>
+          <button class="delete" data-id="${escapeAttr(b.id)}">削除</button>
         </div>
       </div>
     `;
@@ -453,41 +777,11 @@ function renderBossList(container) {
   container.querySelectorAll('.delete').forEach(btn => {
     btn.addEventListener('click', () => deleteBattle(btn.dataset.id));
   });
-}
-
-function renderGroupList(container, fieldName, emptyMessage) {
-  const map = groupBattlesByField(fieldName);
-  let names = Array.from(map.keys());
-  if (searchText) {
-    names = names.filter(n => n.toLowerCase().includes(searchText.toLowerCase()));
-  }
-  if (names.length === 0) {
-    container.innerHTML = `<div class="empty-state"><p>${emptyMessage}</p></div>`;
-    return;
-  }
-  names.sort((a, b) => a.localeCompare(b, 'ja'));
-  const tagClass = fieldName === 'attributes' ? 'tag-attr' : 'tag';
-  names.forEach(name => {
-    const list = map.get(name);
-    const card = document.createElement('div');
-    card.className = 'card';
-    card.innerHTML = `
-      <div class="card-body">
-        <p class="card-title">${escapeHtml(name)}</p>
-        <p class="category-count">${list.length}体のボスが対象</p>
-        <div class="tag-list" style="margin-top:8px;">
-          ${list.map(b => `<span class="${tagClass} clickable" data-boss="${escapeHtml(b.bossName)}">${escapeHtml(b.bossName)}</span>`).join('')}
-        </div>
-      </div>
-    `;
-    container.appendChild(card);
-  });
-  container.querySelectorAll('.clickable').forEach(tag => {
+  container.querySelectorAll('[data-filter-kind]').forEach(tag => {
     tag.addEventListener('click', () => {
-      currentTab = 'boss';
-      searchText = tag.dataset.boss;
-      document.getElementById('search-input').value = searchText;
-      updateTabUI();
+      const set = tag.dataset.filterKind === 'category' ? selectedCategories : selectedAttributes;
+      const value = tag.dataset.filterValue;
+      if (set.has(value)) set.delete(value); else set.add(value);
       render();
     });
   });
@@ -499,6 +793,14 @@ function escapeHtml(str) {
   return div.innerHTML;
 }
 
+function escapeAttr(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 function deleteBattle(id) {
   if (!confirm('このボスを削除しますか?')) return;
   battles = battles.filter(b => b.id !== id);
@@ -508,6 +810,7 @@ function deleteBattle(id) {
 
 function openAddModal() {
   editingId = null;
+  imageAutoFill = true;
   document.getElementById('modal-title').textContent = 'ボスを追加';
   document.getElementById('input-boss-name').value = '';
   document.getElementById('input-categories').value = '';
@@ -516,13 +819,17 @@ function openAddModal() {
   document.getElementById('input-image').value = '';
   document.getElementById('input-series').value = '';
   document.getElementById('input-notes').value = '';
+  renderModalPickers();
+  updateRarityButtons();
   document.getElementById('modal-overlay').classList.remove('hidden');
+  scrollModalToTop();
 }
 
 function openEditModal(id) {
   const battle = battles.find(b => b.id === id);
   if (!battle) return;
   editingId = id;
+  imageAutoFill = !battle.image || battle.image === createImageNameFromBossName(battle.bossName);
   document.getElementById('modal-title').textContent = 'ボスを編集';
   document.getElementById('input-boss-name').value = battle.bossName;
   document.getElementById('input-categories').value = (battle.categories || []).join('|');
@@ -531,7 +838,87 @@ function openEditModal(id) {
   document.getElementById('input-image').value = battle.image || '';
   document.getElementById('input-series').value = battle.series || '';
   document.getElementById('input-notes').value = battle.notes || '';
+  renderModalPickers();
+  updateRarityButtons();
   document.getElementById('modal-overlay').classList.remove('hidden');
+  scrollModalToTop();
+}
+
+function scrollModalToTop() {
+  requestAnimationFrame(() => {
+    const modal = document.querySelector('.modal');
+    if (modal) modal.scrollTop = 0;
+  });
+}
+
+function splitPipedInput(inputId) {
+  return document.getElementById(inputId).value
+    .split('|').map(s => s.trim()).filter(Boolean);
+}
+
+function setPipedInput(inputId, values) {
+  document.getElementById(inputId).value = values.join('|');
+}
+
+function renderModalPickers() {
+  renderModalPicker('modal-category-options', 'input-categories', getFieldNames('categories'));
+  renderModalPicker('modal-attribute-options', 'input-attributes', getFieldNames('attributes'));
+}
+
+function renderModalPicker(containerId, inputId, names) {
+  const container = document.getElementById(containerId);
+  const selected = new Set(splitPipedInput(inputId));
+  container.innerHTML = names.map(name => {
+    const checked = selected.has(name);
+    return `<button type="button" class="picker-chip${checked ? ' checked' : ''}" data-value="${escapeAttr(name)}">${escapeHtml(name)}</button>`;
+  }).join('');
+
+  container.querySelectorAll('.picker-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const values = new Set(splitPipedInput(inputId));
+      const value = chip.dataset.value;
+      if (values.has(value)) values.delete(value); else values.add(value);
+      setPipedInput(inputId, [...values]);
+      renderModalPicker(containerId, inputId, names);
+    });
+  });
+}
+
+function applyAttributePreset(preset) {
+  if (preset === 'all') {
+    setPipedInput('input-attributes', ALL_ATTRIBUTES);
+  } else if (preset === 'super') {
+    setPipedInput('input-attributes', SUPER_ATTRIBUTES);
+  } else if (preset === 'extreme') {
+    setPipedInput('input-attributes', EXTREME_ATTRIBUTES);
+  } else if (preset === 'clear') {
+    setPipedInput('input-attributes', []);
+  }
+  renderModalPicker('modal-attribute-options', 'input-attributes', getFieldNames('attributes'));
+}
+
+function setModalRarity(value) {
+  document.getElementById('input-rarity').value = value;
+  updateRarityButtons();
+}
+
+function updateRarityButtons() {
+  const value = document.getElementById('input-rarity').value.trim().toUpperCase();
+  document.querySelectorAll('#modal-rarity-options [data-rarity-value]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.rarityValue === value);
+  });
+}
+
+function createImageNameFromBossName(bossName) {
+  const base = bossName.trim().replace(/^(LR|UR)\s+/i, '').split(/[ 　]/)[0];
+  return base ? `${base}.png` : '';
+}
+
+function syncImageNameFromBossName() {
+  if (!imageAutoFill) return;
+  document.getElementById('input-image').value = createImageNameFromBossName(
+    document.getElementById('input-boss-name').value
+  );
 }
 
 function closeModal() {
@@ -552,6 +939,7 @@ function saveModal() {
   const image = document.getElementById('input-image').value.trim();
   const series = document.getElementById('input-series').value.trim();
   const notes = document.getElementById('input-notes').value.trim();
+  const now = Date.now();
 
   if (editingId) {
     const battle = battles.find(b => b.id === editingId);
@@ -562,10 +950,13 @@ function saveModal() {
     battle.image = image;
     battle.series = series;
     battle.notes = notes;
+    battle.updatedAt = 0;
   } else {
     battles.push({
       id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
-      bossName, categories, attributes, rarity, image, series, notes
+      bossName, categories, attributes, rarity, image, series, notes,
+      sortOrder: battles.length,
+      updatedAt: now
     });
   }
   saveBattles();
@@ -573,57 +964,134 @@ function saveModal() {
   render();
 }
 
+function parseCSVRows(text, delimiter = ',') {
+  const rows = [];
+  let row = [];
+  let value = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    const next = text[i + 1];
+    if (char === '"' && inQuotes && next === '"') {
+      value += '"';
+      i++;
+    } else if (char === '"') {
+      inQuotes = !inQuotes;
+    } else if (char === delimiter && !inQuotes) {
+      row.push(value);
+      value = '';
+    } else if ((char === '\n' || char === '\r') && !inQuotes) {
+      if (char === '\r' && next === '\n') i++;
+      row.push(value);
+      if (row.some(cell => cell.trim() !== '')) rows.push(row);
+      row = [];
+      value = '';
+    } else {
+      value += char;
+    }
+  }
+  row.push(value);
+  if (row.some(cell => cell.trim() !== '')) rows.push(row);
+  return rows;
+}
+
+function detectDelimiter(text) {
+  const firstLine = text.replace(/^\uFEFF/, '').split(/\r?\n/)[0] || '';
+  return (firstLine.split('\t').length > firstLine.split(',').length) ? '\t' : ',';
+}
+
 function parseCSV(text) {
-  const lines = text.split(/\r\n|\n|\r/).filter(l => l.trim() !== '');
-  if (lines.length < 2) return { imported: 0, skipped: [] };
+  const rows = parseCSVRows(text.replace(/^\uFEFF/, ''), detectDelimiter(text));
+  if (rows.length < 2) return { imported: 0, skipped: [] };
   let imported = 0;
   const skipped = [];
-  lines.slice(1).forEach((line, idx) => {
-    const cols = line.split(',');
+  const header = rows[0].map(cell => cell.replace(/^\uFEFF/, '').trim());
+  const columnIndex = (name, fallback) => {
+    const index = header.indexOf(name);
+    return index >= 0 ? index : fallback;
+  };
+  const bossNameIndex = columnIndex('boss_name', 0);
+  const categoriesIndex = columnIndex('categories', 1);
+  const seriesIndex = columnIndex('series', 2);
+  const notesIndex = columnIndex('notes', 3);
+  const rarityIndex = columnIndex('rarity', 4);
+  const imageIndex = columnIndex('image', 5);
+  const attributesIndex = columnIndex('attributes', 6);
+
+  rows.slice(1).forEach((cols, idx) => {
     if (cols.length < 2) { skipped.push(idx + 2); return; }
-    const bossName = cols[0].trim();
-    const categories = cols[1].split('|').map(s => s.trim()).filter(Boolean);
+    const bossName = (cols[bossNameIndex] || '').trim();
+    const categories = (cols[categoriesIndex] || '').split('|').map(s => s.trim()).filter(Boolean);
     if (!bossName) { skipped.push(idx + 2); return; }
-    const series = (cols[2] || '').trim();
-    const notes = (cols[3] || '').trim();
-    const rarity = (cols[4] || '').trim();
-    const image = (cols[5] || '').trim();
-    const attributes = (cols[6] || '').split('|').map(s => s.trim()).filter(Boolean);
-    battles.push({
-      id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
-      bossName, categories, series, notes, rarity, image, attributes
-    });
+    const series = (cols[seriesIndex] || '').trim();
+    const notes = (cols[notesIndex] || '').trim();
+    const rarity = (cols[rarityIndex] || '').trim();
+    const image = (cols[imageIndex] || '').trim();
+    const attributes = (cols[attributesIndex] || '').split('|').map(s => s.trim()).filter(Boolean);
+    const existing = battles.find(b => b.bossName === bossName);
+    if (existing) {
+      existing.categories = categories;
+      existing.series = series;
+      existing.notes = notes;
+      existing.rarity = rarity;
+      existing.image = image;
+      existing.attributes = attributes;
+      existing.sortOrder = imported;
+      existing.updatedAt = 0;
+    } else {
+      battles.push({
+        id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+        bossName, categories, series, notes, rarity, image, attributes,
+        sortOrder: imported,
+        updatedAt: 0
+      });
+    }
     imported++;
+  });
+  const importedNames = new Set(rows.slice(1).map(cols => (cols[bossNameIndex] || '').trim()).filter(Boolean));
+  let extraOrder = imported;
+  battles.forEach(b => {
+    if (!importedNames.has(b.bossName) && !(b.updatedAt > 0)) {
+      b.sortOrder = extraOrder++;
+    }
   });
   saveBattles();
   return { imported, skipped };
 }
 
-function updateTabUI() {
-  document.getElementById('tab-boss').classList.toggle('active', currentTab === 'boss');
-  document.getElementById('tab-category').classList.toggle('active', currentTab === 'category');
-  document.getElementById('tab-attribute').classList.toggle('active', currentTab === 'attribute');
-  const placeholders = {
-    boss: 'ボス名で検索(例:セル)',
-    category: 'カテゴリ名で検索(例:GT)',
-    attribute: '属性で検索(例:超速)'
-  };
-  document.getElementById('search-input').placeholder = placeholders[currentTab];
-}
-
-document.getElementById('tab-boss').addEventListener('click', () => {
-  currentTab = 'boss';
-  updateTabUI();
+document.getElementById('btn-toggle-filter').addEventListener('click', () => {
+  document.getElementById('filter-panel').classList.toggle('hidden');
+});
+document.getElementById('mode-or').addEventListener('click', () => {
+  filterMode = 'OR';
+  document.getElementById('mode-or').classList.add('active');
+  document.getElementById('mode-and').classList.remove('active');
   render();
 });
-document.getElementById('tab-category').addEventListener('click', () => {
-  currentTab = 'category';
-  updateTabUI();
+document.getElementById('mode-and').addEventListener('click', () => {
+  filterMode = 'AND';
+  document.getElementById('mode-and').classList.add('active');
+  document.getElementById('mode-or').classList.remove('active');
   render();
 });
-document.getElementById('tab-attribute').addEventListener('click', () => {
-  currentTab = 'attribute';
-  updateTabUI();
+document.querySelectorAll('#rarity-all, #rarity-lr, #rarity-notlr').forEach(btn => {
+  btn.addEventListener('click', () => {
+    rarityFilter = btn.dataset.rarity;
+    document.querySelectorAll('#rarity-all, #rarity-lr, #rarity-notlr').forEach(b => {
+      b.classList.toggle('active', b === btn);
+    });
+    render();
+  });
+});
+document.getElementById('btn-clear-filters').addEventListener('click', () => {
+  selectedCategories.clear();
+  selectedAttributes.clear();
+  rarityFilter = 'all';
+  document.querySelectorAll('#rarity-all, #rarity-lr, #rarity-notlr').forEach(b => {
+    b.classList.toggle('active', b.dataset.rarity === 'all');
+  });
+  renderFilterOptions();
   render();
 });
 document.getElementById('search-input').addEventListener('input', (e) => {
@@ -631,8 +1099,31 @@ document.getElementById('search-input').addEventListener('input', (e) => {
   render();
 });
 document.getElementById('btn-add').addEventListener('click', openAddModal);
+document.getElementById('btn-sort-direction').addEventListener('click', () => {
+  sortDirection = sortDirection === 'desc' ? 'asc' : 'desc';
+  localStorage.setItem(SORT_DIRECTION_KEY, sortDirection);
+  render();
+});
 document.getElementById('btn-cancel').addEventListener('click', closeModal);
 document.getElementById('btn-save').addEventListener('click', saveModal);
+document.getElementById('input-boss-name').addEventListener('input', syncImageNameFromBossName);
+document.getElementById('input-image').addEventListener('input', () => {
+  const image = document.getElementById('input-image').value.trim();
+  const generated = createImageNameFromBossName(document.getElementById('input-boss-name').value);
+  imageAutoFill = !image || image === generated;
+});
+document.getElementById('input-categories').addEventListener('input', () => {
+  renderModalPicker('modal-category-options', 'input-categories', getFieldNames('categories'));
+});
+document.getElementById('input-attributes').addEventListener('input', () => {
+  renderModalPicker('modal-attribute-options', 'input-attributes', getFieldNames('attributes'));
+});
+document.querySelectorAll('[data-attribute-preset]').forEach(btn => {
+  btn.addEventListener('click', () => applyAttributePreset(btn.dataset.attributePreset));
+});
+document.querySelectorAll('#modal-rarity-options [data-rarity-value]').forEach(btn => {
+  btn.addEventListener('click', () => setModalRarity(btn.dataset.rarityValue));
+});
 document.getElementById('modal-overlay').addEventListener('click', (e) => {
   if (e.target.id === 'modal-overlay') closeModal();
 });
@@ -689,19 +1180,39 @@ document.getElementById('btn-clear-all').addEventListener('click', () => {
   render();
   showToast('全データを削除しました');
 });
+document.getElementById('btn-reset-initial').addEventListener('click', () => {
+  if (!confirm('登録データを初期データ(203件)に戻します。追加・編集した内容は消えます。よろしいですか?')) return;
+  battles = initialBattles();
+  saveBattles();
+  render();
+  showToast('初期データに戻しました');
+});
 document.getElementById('csv-file-input').addEventListener('change', (e) => {
   const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
-    const result = parseCSV(reader.result);
+    let text;
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(reader.result);
+    } catch (err) {
+      // Excelで保存し直したShift_JISのCSVにも対応する
+      text = new TextDecoder('shift_jis').decode(reader.result);
+    }
+    const rowCount = Math.max(parseCSVRows(text.replace(/^\uFEFF/, ''), detectDelimiter(text)).length - 1, 0);
+    if (battles.length > 0 &&
+        !confirm(`${rowCount}件をインポートします。同名のボスは上書きされます。よろしいですか?`)) {
+      showToast('インポートをキャンセルしました');
+      return;
+    }
+    const result = parseCSV(text);
     let msg = `${result.imported}件のボスを登録しました。`;
     if (result.skipped.length > 0) msg += ` (スキップ行: ${result.skipped.join(', ')})`;
     showToast(msg);
     render();
   };
   reader.onerror = () => showToast('ファイルの読み込みに失敗しました');
-  reader.readAsText(file, 'UTF-8');
+  reader.readAsArrayBuffer(file);
   e.target.value = '';
 });
 
