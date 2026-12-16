@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dokkan-extreme-v9';
+const CACHE_NAME = 'dokkan-extreme-v10';
 const FILES_TO_CACHE = [
   './index.html',
   './manifest.json',
