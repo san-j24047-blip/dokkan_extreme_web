@@ -484,9 +484,6 @@
 
 <div class="toolbar">
   <button id="btn-sort-direction">新しい順</button>
-  <button id="btn-add">+ 手動で追加</button>
-  <button id="btn-clear-all">全データ削除</button>
-  <button id="btn-reset-initial">初期データに戻す</button>
 </div>
 
 <div class="result-count" id="result-count"></div>
@@ -666,8 +663,7 @@ function render() {
     document.getElementById('result-count').textContent = '';
     container.innerHTML = `<div class="empty-state">
       <p>まだデータがありません。</p>
-      <p>「手動で追加」から登録してください。</p>
-    </div>`;
+          </div>`;
     return;
   }
 
@@ -823,23 +819,6 @@ function deleteBattle(id) {
   battles = battles.filter(b => b.id !== id);
   saveBattles();
   render();
-}
-
-function openAddModal() {
-  editingId = null;
-  imageAutoFill = true;
-  document.getElementById('modal-title').textContent = 'ボスを追加';
-  document.getElementById('input-boss-name').value = '';
-  document.getElementById('input-categories').value = '';
-  document.getElementById('input-attributes').value = '';
-  document.getElementById('input-rarity').value = '';
-  document.getElementById('input-image').value = '';
-  document.getElementById('input-series').value = '';
-  document.getElementById('input-notes').value = '';
-  renderModalPickers();
-  updateRarityButtons();
-  document.getElementById('modal-overlay').classList.remove('hidden');
-  scrollModalToTop();
 }
 
 function openEditModal(id) {
@@ -1019,7 +998,6 @@ document.getElementById('search-input').addEventListener('input', (e) => {
   searchText = e.target.value;
   render();
 });
-document.getElementById('btn-add').addEventListener('click', openAddModal);
 document.getElementById('btn-sort-direction').addEventListener('click', () => {
   sortDirection = sortDirection === 'desc' ? 'asc' : 'desc';
   localStorage.setItem(SORT_DIRECTION_KEY, sortDirection);
@@ -1047,20 +1025,6 @@ document.querySelectorAll('#modal-rarity-options [data-rarity-value]').forEach(b
 });
 document.getElementById('modal-overlay').addEventListener('click', (e) => {
   if (e.target.id === 'modal-overlay') closeModal();
-});
-document.getElementById('btn-clear-all').addEventListener('click', () => {
-  if (!confirm('登録されている全データを削除します。この操作は取り消せません。よろしいですか?')) return;
-  battles = [];
-  saveBattles();
-  render();
-  showToast('全データを削除しました');
-});
-document.getElementById('btn-reset-initial').addEventListener('click', () => {
-  if (!confirm('登録データを初期データ(206件)に戻します。追加・編集した内容は消えます。よろしいですか?')) return;
-  battles = initialBattles();
-  saveBattles();
-  render();
-  showToast('初期データに戻しました');
 });
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
